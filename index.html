@@ -239,6 +239,26 @@
     .output { padding: 20px 18px; font-size: 17px; }
     .foot { padding: 10px 18px; }
   }
+  /* Egy képernyő, görgetés nélkül (asztalon és laptopon): a lap pont az ablak magasságú, a
+     generált szöveg doboza kitölti a maradék helyet, és ha a szöveg hosszabb, a dobozon belül
+     görget, nem az egész lap. Telefonon és nagyon alacsony ablakban marad a sima görgetés. */
+  @media (min-width: 641px) and (min-height: 560px) {
+    body { height: 100dvh; min-height: 0; display: flex; flex-direction: column; }
+    .wrap { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; padding-block: 18px 14px; }
+    .head { margin-bottom: 14px; }
+    .desc { margin: 10px 0 12px; }
+    .result { flex: 1; min-height: 0; margin-top: 12px; display: flex; flex-direction: column; }
+    .output { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 30px; }
+    .foot { flex-shrink: 0; }
+    .credit { margin-top: 12px; }
+  }
+  /* Alacsony ablakban (laptop) kisebb cím és fülek, hogy a szövegnek több hely jusson. */
+  @media (min-width: 641px) and (min-height: 560px) and (max-height: 800px) {
+    .brand { font-size: 44px; }
+    .tab { height: 34px; }
+    .tabs { gap: 6px; }
+    .desc { margin: 8px 0 10px; }
+  }
 </style>
 </head>
 <body>
