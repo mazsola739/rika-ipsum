@@ -398,14 +398,14 @@
   const HERO_LINES = MARVEL_LINES.concat(DC_LINES);
 
   const MEOW = L('meow|miaow|mew|mrrp|prrr|purr|purring|kitty|kitten|cat|paw|toe beans|whiskers|box|couch|sunbeam|' +
-    'nap|catnap|snooze|catnip|zoomies|ears|tail|scratching post|yarn|yarn ball|tuna|fluff|fluffy|soft|fur|tomcat|tabby|' +
-    'stretch|yawn|head boop|windowsill|bird watching|food bowl|4 am|knocks the glass off|keyboard|laptop|knead|' +
+    'nap|catnap|snooze|catnip|ears|tail|scratching post|yarn|yarn ball|tuna|fluff|fluffy|soft|fur|tomcat|tabby|' +
+    'stretch|yawn|head boop|windowsill|bird watching|food bowl|knocks the glass off|keyboard|laptop|knead|' +
     'biscuits|hiss|tummy|belly rub|trap|loaf|blep|mlem|chonk|floof|slow blink');
   const MEOW_LINES = ['Was it a cat I saw?', 'Taco cat.', 'Mrrp?', 'Mew.', 'Prrrrrr.', 'Meow meow meow!', 'Meow? Meow.'];
-  const CATS = L('Sura|Natasa|Kira|Luna|Momo|Szind');
+  const CATS = L('Sura|Natasa|Kira|Luna|Momo|Cindy');
   const MEOW_SOUNDS = L('meow|meow|meow|meow|meow|meeow|meooow|miaow|mew|mrrp|mrow|purr|prrr');
   const CAT_LINES = [n => `${n}, no!`, n => `${n} says meow.`, n => `Where is ${n}?`, n => `${n} is in the box.`,
-    n => `${n} wants breakfast at 4 am.`, n => `${n} knocked it off the table.`];
+    n => `${n} found the sunny spot.`, n => `${n} knocked it off the table.`];
 
   const CSILLAM = L('glitter|sparkle|shimmer|glimmer|twinkle|unicorn|rainbow|sun|moon|stars|starlight|stardust|' +
     'moonbeam|sunbeam|blue|opal|pearl|aurora|comet|galaxy|nebula|pastel|fairy|fairy dust|magic|dream|glow|gleam|shine|' +
@@ -556,7 +556,7 @@
       opener: 'Superhero ipsum vibranium sit amet, kryptonite adipiscing elit.', word: mixer(HEROES, 0.18),
       special: () => pick(HERO_LINES), specialP: 0.06, emoji: L('🦸|🛡️|⚡|🕷️|💎|🔨|🌌|🦇|🌃|💚|🃏|🌊') },
     { id: 'meow', name: 'Meow Ipsum', icon: '🐱',
-      desc: 'Sura, Natasa, Kira, Luna, Momo és Szind: dorombolás, napfolt és hajnali négykor zoomies.',
+      desc: 'Sura, Natasa, Kira, Luna, Momo és Cindy: dorombolás, napfolt és egy jó hosszú szundi a kanapén.',
       opener: 'Meow ipsum meow sit amet, purr meow adipiscing elit.', word: meowWord, len: [4, 11],
       special: meowSpecial, specialP: 0.12, emoji: L('🐱|🐾|😺|🐈|🧶|🐟|😸') },
     { id: 'palindrom', name: 'Palindrom Ipsum', icon: '🪞',
