@@ -1,9 +1,13 @@
 <!doctype html>
-<html lang="hu">
+<html lang="hu" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rika Ipsum</title>
+<script>
+  // Sötét az alapértelmezett; ha a látogató váltott, az ő választása marad meg.
+  try { document.documentElement.dataset.theme = localStorage.getItem('rika-ipsum-theme') || 'dark'; } catch (e) {}
+</script>
 <base target="_blank"><!-- minden link új lapon nyílik -->
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦄</text></svg>">
@@ -95,7 +99,16 @@
   }
 
   /* Header */
-  .head { text-align: center; margin-bottom: 26px; }
+  .head { position: relative; text-align: center; margin-bottom: 26px; }
+  /* a világos/sötét váltó a fejléc jobb felső sarkában */
+  .theme {
+    position: absolute; top: 0; right: 0; width: 38px; height: 38px; display: grid; place-items: center;
+    border: 1px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--text);
+    font-size: 17px; line-height: 1; cursor: pointer;
+  }
+  .theme:hover { border-color: var(--accent); }
+  /* telefonon a fülek helyett egy legördülő választó (lásd lent) */
+  .pick { display: none; }
   .brand {
     margin: 0;
     font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
@@ -230,18 +243,17 @@
 
   @media (max-width: 640px) {
     .wrap { padding-top: 32px; }
-    /* Telefonon a 13 ipsum egyetlen sorban, oldalra húzható szalagon: nem foglal el egy egész képernyőt.
-       A szélein elhalványul, ebből látszik, hogy van még tovább. */
-    .tabs {
-      flex-wrap: nowrap; justify-content: flex-start; gap: 6px;
-      overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity;
-      margin-inline: -16px; padding: 3px 16px;
-      -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 28px), transparent);
-      mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 28px), transparent);
+    /* Telefonon a 13 generátor egy legördülő választóban: egy sor, és látszik, melyik van kiválasztva. */
+    .tabs { display: none; }
+    .pick {
+      display: block; width: 100%; height: 46px; padding: 0 44px 0 18px; appearance: none; -webkit-appearance: none;
+      border: 1.5px solid var(--accent); border-radius: 999px; background-color: var(--surface); color: var(--text);
+      font: inherit; font-size: 16px; font-weight: 600; cursor: pointer;
+      background-image: linear-gradient(45deg, transparent 50%, var(--accent) 50%), linear-gradient(135deg, var(--accent) 50%, transparent 50%);
+      background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%;
+      background-size: 6px 6px; background-repeat: no-repeat;
     }
-    .tabs::-webkit-scrollbar { display: none; }
-    .tab { flex: none; height: 34px; padding: 0 12px; font-size: 14px; scroll-snap-align: center; }
-    .tab[aria-pressed="true"] { padding: 0 11px; }
+    .theme { width: 34px; height: 34px; font-size: 15px; }
     .sub, .desc { font-size: 15px; }
     .count { order: 1; width: 84px; }
     .actions { order: 2; }
@@ -276,11 +288,13 @@
 <div class="topbar" aria-hidden="true"></div>
 <div class="wrap" lang="hu">
   <header class="head">
+    <button type="button" class="theme" id="theme" aria-label="Világos vagy sötét téma"></button>
     <h1 class="brand">Rika Ipsum</h1>
     <p class="sub" id="sub">zagyva szöveggenerátor</p>
   </header>
 
   <nav class="tabs" id="tabs" aria-label="Generátorok"></nav>
+  <select class="pick" id="pick" aria-label="Generátor"></select>
   <p class="desc" id="desc"></p>
 
   <section class="card toolbar" aria-label="Beállítások">
@@ -448,14 +462,20 @@
     'touch grass|ratio|delulu|rent free|main character|NPC|based|cringe|wholesome|chonk|smol|heckin|doggo|pupper|' +
     'noice|epic|epic fail|facepalm|mic drop|plot twist|lowkey|highkey|it\'s giving|caught in 4K|skill issue|' +
     'let him cook|copium|big mood|same energy|this is fine|to the moon|press F|nyan cat|rickroll|' +
-    'distracted boyfriend|grumpy cat|success kid|hold my beer|ok boomer|lol|lmao|rofl|IRL|TL;DR|FOMO|YOLO|' +
+    'distracted boyfriend|grumpy cat|success kid|surprised Pikachu|woman yelling at cat|trollface|forever alone|' +
+    'coffin dance|Leeroy Jenkins|sad Keanu|Shrek|nyan|hold my beer|ok boomer|lol|lmao|rofl|IRL|TL;DR|FOMO|YOLO|' +
     'meme|wow|such|much|very|many');
   const MEME_LINES = ['This is fine.', 'One does not simply lorem ipsum.', "It's over 9000!",
     'All your base are belong to us.', 'I can has cheezburger?', 'Shut up and take my money!',
     "Ain't nobody got time for that.", 'Why not both?', 'Task failed successfully.', 'Hold my beer.',
     'Change my mind.', 'Instructions unclear.', 'Press F to pay respects.', 'Keep calm and ipsum on.',
     'Y U NO lorem?', 'Not sure if ipsum or just lorem.', 'Is this a lorem?', 'Stonks.', 'Big if true.',
-    'Nailed it.', 'Much wow.', 'It be like that sometimes.'];
+    'Nailed it.', 'Much wow.', 'It be like that sometimes.', 'Never gonna give you up.', "I'm in danger.",
+    'Deal with it.', 'Challenge accepted.', 'Leeroy Jenkins!', 'Is this a pigeon?', "It's a trap!", 'Hello there.',
+    "Wait, it's all lorem? Always has been.", 'Ight, imma head out.', 'You shall not pass!', 'Visible confusion.',
+    'Modern problems require modern solutions.', "I'm not crying, you're crying.", 'Do you even lift?',
+    'Expectation vs. reality.', 'First world problems.', 'Me gusta.', 'Not stonks.', 'Winter is coming.',
+    'One does not simply walk into Mordor.', "I'll be back.", 'Ermahgerd!', 'Surprised Pikachu.'];
   const DOGE = L('ipsum|lorem|dolor|amet|text|words|meme|vibes|font|layout|pixel|content|scroll|copy');
 
   const NUM_WORDS = L('zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|twenty|' +
@@ -549,50 +569,50 @@
       desc: 'A jó öreg, hagyományos lorem ipsum, ha komolynak kell látszani.',
       opener: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.', word: () => pick(LOREM),
       emoji: L('📜|🏛️|✒️') },
-    { id: 'superhero', name: 'Superhero Ipsum', icon: '🦸',
+    { id: 'superhero', name: 'Szuperhős zagyva', icon: '🦸',
       desc: 'Vibránium és kriptonit, Wakanda és Gotham: Marvel és DC egy tálban.',
-      opener: 'Superhero ipsum vibranium sit amet, kryptonite adipiscing elit.', word: mixer(HEROES, 0.18),
+      opener: 'Vibranium dolor sit amet, kryptonite adipiscing elit.', word: mixer(HEROES, 0.18),
       special: () => pick(HERO_LINES), specialP: 0.06, emoji: L('🦸|🛡️|⚡|🕷️|💎|🔨|🌌|🦇|🌃|💚|🃏|🌊') },
-    { id: 'meow', name: 'Meow Ipsum', icon: '🐱',
+    { id: 'meow', name: 'Cicás zagyva', icon: '🐱',
       desc: 'Sura, Natasa, Kira, Luna, Momo és Cindy: dorombolás, napfolt és egy jó hosszú szundi a kanapén.',
-      opener: 'Meow ipsum meow sit amet, purr meow adipiscing elit.', word: meowWord, len: [4, 11],
+      opener: 'Meow meow purr sit amet, mrrp meow adipiscing elit.', word: meowWord, len: [4, 11],
       special: meowSpecial, specialP: 0.12, emoji: L('🐱|🐾|😺|🐈|🧶|🐟|😸') },
-    { id: 'palindrom', name: 'Palindrom Ipsum', icon: '🪞',
+    { id: 'palindrom', name: 'Palindrom zagyva', icon: '🪞',
       desc: 'Minden mondat oda-vissza ugyanaz, betűre pontosan: „Noon rikakir noon.”',
       opener: 'Level rikakir noon rikakir level.', sentence: paliSentence, words: paliWords, para: [4, 7], symmetric: true,
       emoji: L('🪞|🔁|↔️') },
-    { id: 'unikorn', name: 'Unikorn Ipsum', icon: '🌈',
+    { id: 'unikorn', name: 'Unikornis zagyva', icon: '🌈',
       desc: 'Csillám, csillagpor és a szivárvány összes színe, névvel.',
-      opener: 'Unikorn ipsum glitter sit amet, red orange yellow green blue indigo violet.', word: mixer(UNICORN, 0.12),
+      opener: 'Unikornis glitter sit amet, red orange yellow green blue indigo violet.', word: mixer(UNICORN, 0.12),
       special: () => pick(UNICORN_LINES), specialP: 0.06,
       emoji: L('🦄|🌈|✨|🌙|⭐|☀️|💫|🌟|💙|🪐|🎨|🖍️') },
-    { id: 'mazsola', name: 'Mazsola Ipsum', icon: '🍇',
+    { id: 'mazsola', name: 'Mazsola zagyva', icon: '🍇',
       desc: 'Napon aszalt raisin-szöveg mazsolarajongóknak.',
-      opener: 'Mazsola ipsum raisin sit amet, sun-dried cinnamon elit.', word: mixer(MAZSOLA, 0.15),
+      opener: 'Mazsola raisin sit amet, sun-dried cinnamon elit.', word: mixer(MAZSOLA, 0.15),
       emoji: L('🍇|🥐|🍪|🥣|☀️') },
     { id: 'akir', name: 'Akir Muspi', icon: '🔁',
       desc: 'A Rika ipsum visszafelé. A palindromok észre sem veszik.',
       opener: cap(revWords(RIKA_OPENER.toLowerCase())), word: akirWord,
       emoji: L('🔁|🪞|🦄|🍇') },
-    { id: 'kaloz', name: 'Kalóz Ipsum', icon: '🏴‍☠️',
+    { id: 'kaloz', name: 'Kalóz zagyva', icon: '🏴‍☠️',
       desc: 'Arrr! Kincs, rum és egy nagyon hangos papagáj.',
-      opener: 'Arrr ipsum dolor sit amet, doubloon adipiscing elit.', word: mixer(KALOZ, 0.12),
+      opener: 'Arrr matey dolor sit amet, doubloon adipiscing elit.', word: mixer(KALOZ, 0.12),
       special: () => pick(KALOZ_LINES), specialP: 0.08, emoji: L('🏴‍☠️|🦜|⚓|🗺️|💰|🌊|⛵') },
-    { id: 'streetfood', name: 'Street Food Ipsum', icon: '🌮',
+    { id: 'streetfood', name: 'Street food zagyva', icon: '🌮',
       desc: 'Taco, kebab, bao és egy food truck előtti sor éjfélkor.',
-      opener: 'Street food ipsum taco sit amet, kebab adipiscing elit.', word: mixer(STREETFOOD, 0.12),
+      opener: 'Street food taco sit amet, kebab adipiscing elit.', word: mixer(STREETFOOD, 0.12),
       emoji: L('🌮|🌯|🍔|🍟|🥙|🍜|🌭|🧋') },
-    { id: 'meeting', name: 'Meeting Ipsum', icon: '💼',
+    { id: 'meeting', name: 'Meeting zagyva', icon: '💼',
       desc: 'Szinergia, KPI és egy meeting, ami lehetett volna egy e-mail.',
-      opener: 'Synergy ipsum KPI sit amet, holistic roadmap elit.', word: mixer(MEETING, 0.10),
+      opener: 'Synergy KPI sit amet, holistic roadmap elit.', word: mixer(MEETING, 0.10),
       special: () => pick(MEETING_LINES), specialP: 0.08, emoji: L('💼|📊|📈|☕|📅|🚀|✅') },
-    { id: 'meme', name: 'Meme Ipsum', icon: '😂',
+    { id: 'meme', name: 'Mém zagyva', icon: '😂',
       desc: 'This is fine, stonks és much wow: az internet mémszövegei egy tálban.',
-      opener: 'Meme ipsum such wow, much dolor very amet.', word: mixer(MEME, 0.10),
+      opener: 'Such wow, much dolor, very amet.', word: mixer(MEME, 0.10),
       special: memeSpecial, specialP: 0.30, emoji: L('😂|🤣|💀|🔥|🐶|📈|🤡|😎|🫠|👀|💯') },
-    { id: 'szam', name: 'Szám Ipsum', icon: '🔢',
+    { id: 'szam', name: 'Szám zagyva', icon: '🔢',
       desc: 'Számok mindenhol: 42, 3.14, 404 és egy kis visszaszámlálás.',
-      opener: 'Szám ipsum 42 sit amet, 3.14 adipiscing 1337.', word: numWord,
+      opener: '42 dolor sit amet, 3.14 adipiscing 1337.', word: numWord,
       special: () => pick(NUM_LINES), specialP: 0.08, emoji: L('🔢|➕|➖|✖️|➗|🟰|💯|🧮') },
   ];
 
@@ -701,11 +721,11 @@
   let current = GENERATORS[0];
   let output = '';
 
-  const tabsEl = $('#tabs'), countEl = $('#count'), outEl = $('#out');
+  const tabsEl = $('#tabs'), pickEl = $('#pick'), countEl = $('#count'), outEl = $('#out');
   const openerEl = $('#opener'), emojiEl = $('#emoji'), htmlEl = $('#html');
   const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  $('#sub').textContent = `zagyva szöveggenerátor · ${GENERATORS.length} féle ipsum`;
+  $('#sub').textContent = `zagyva szöveggenerátor · ${GENERATORS.length} féle zagyvaság`;
 
   GENERATORS.forEach(g => {
     const b = document.createElement('button');
@@ -715,7 +735,27 @@
     b.innerHTML = `<span class="ti" aria-hidden="true">${g.icon}</span>${g.name}`;
     b.addEventListener('click', () => select(g.id, true));
     tabsEl.append(b);
+    const o = document.createElement('option');
+    o.value = g.id;
+    o.textContent = `${g.icon}  ${g.name}`;
+    pickEl.append(o);
   });
+  pickEl.addEventListener('change', () => select(pickEl.value, true));
+
+  // világos/sötét váltó
+  const themeEl = $('#theme');
+  const showTheme = () => {
+    const dark = document.documentElement.dataset.theme !== 'light';
+    themeEl.textContent = dark ? '☀️' : '🌙';
+    themeEl.title = dark ? 'Világos téma' : 'Sötét téma';
+  };
+  themeEl.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('rika-ipsum-theme', next); } catch (e) {}
+    showTheme();
+  });
+  showTheme();
 
   function readCount() {
     const [min, max] = LIMITS[unit];
@@ -777,11 +817,7 @@
     if (ALIASES[id]) { id = ALIASES[id]; updateUrl = true; }
     current = GENERATORS.find(g => g.id === id) || GENERATORS[0];
     tabsEl.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === current.id)));
-    // a kiválasztott fül a szalag közepére gördül (telefonon, ahol a fülek egy sorban vannak)
-    const picked = tabsEl.querySelector('[aria-pressed="true"]');
-    if (picked && tabsEl.scrollWidth > tabsEl.clientWidth) {
-      tabsEl.scrollTo({ left: picked.offsetLeft - tabsEl.offsetLeft - (tabsEl.clientWidth - picked.offsetWidth) / 2, behavior: reduceMotion ? 'auto' : 'smooth' });
-    }
+    pickEl.value = current.id;
     $('#desc').textContent = current.desc;
     const firstTwo = current.opener.split(/\s+/).slice(0, 2).join(' ').replace(/[.,!?]+$/, '');
     $('#openerLabel').textContent = `Kezdés: „${firstTwo}…”`;
