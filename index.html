@@ -107,8 +107,8 @@
     font-size: 17px; line-height: 1; cursor: pointer;
   }
   .theme:hover { border-color: var(--accent); }
-  /* telefonon a fülek helyett egy legördülő választó (lásd lent) */
-  .pick { display: none; }
+  /* telefonon a kiválasztott generátor neve a kerek ikongombok alatt (lásd lent) */
+  .cur { display: none; }
   .brand {
     margin: 0;
     font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
@@ -243,23 +243,25 @@
 
   @media (max-width: 640px) {
     .wrap { padding-top: 32px; }
-    /* Telefonon a 13 generátor egy legördülő választóban: egy sor, és látszik, melyik van kiválasztva. */
-    .tabs { display: none; }
-    .pick {
-      display: block; width: 100%; height: 46px; padding: 0 44px 0 18px; appearance: none; -webkit-appearance: none;
-      border: 1.5px solid var(--accent); border-radius: 999px; background-color: var(--surface); color: var(--text);
-      font: inherit; font-size: 16px; font-weight: 600; cursor: pointer;
-      background-image: linear-gradient(45deg, transparent 50%, var(--accent) 50%), linear-gradient(135deg, var(--accent) 50%, transparent 50%);
-      background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%;
-      background-size: 6px 6px; background-repeat: no-repeat;
+    /* Telefonon a 13 generátor kerek ikongomb, két sorban, mind egyszerre látszik;
+       a kiválasztott szivárványkeretet kap, a neve alatta áll. */
+    .tabs { gap: 7px; }
+    .tab { width: 42px; height: 42px; padding: 0; justify-content: center; border-radius: 50%; }
+    .tab[aria-pressed="true"] { padding: 0; }
+    .tab .ti { font-size: 20px; }
+    .tab .tn { display: none; }
+    .cur {
+      display: block; margin: 14px 0 0; text-align: center;
+      font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700;
     }
+    .desc { margin-top: 4px; }
     .theme { width: 34px; height: 34px; font-size: 15px; }
     .sub, .desc { font-size: 15px; }
     .count { order: 1; width: 84px; }
     .actions { order: 2; }
     .seg { order: 3; width: 100%; }
     .seg button { flex: 1; padding: 0 6px; font-size: 14px; }
-    .output { padding: 20px 18px; font-size: 17px; }
+    .output { padding: 18px 18px; font-size: 16px; line-height: 1.65; }
     .foot { padding: 10px 18px; }
   }
   /* Egy képernyő, görgetés nélkül (asztalon és laptopon): a lap pont az ablak magasságú, a
@@ -294,7 +296,7 @@
   </header>
 
   <nav class="tabs" id="tabs" aria-label="Generátorok"></nav>
-  <select class="pick" id="pick" aria-label="Generátor"></select>
+  <p class="cur" id="cur" aria-hidden="true"></p>
   <p class="desc" id="desc"></p>
 
   <section class="card toolbar" aria-label="Beállítások">
@@ -369,6 +371,9 @@
   const mirror = w => w + rev(w).slice(1);              // rika -> rikakir
   const revWords = s => s.replace(/\p{L}+/gu, rev);     // betűnként visszafelé, írásjelek maradnak
   const L = s => s.split('|');
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // Pakli: a lista minden szava egyszer jön, mielőtt bármelyik ismétlődne, így nem ugyanaz a pár szó pörög.
+  const deck = list => { let bag = []; return () => { if (!bag.length) bag = shuffle(list.slice()); return bag.pop(); }; };
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
   const segmenter = (typeof Intl !== 'undefined' && Intl.Segmenter) ? new Intl.Segmenter('hu', { granularity: 'grapheme' }) : null;
@@ -435,12 +440,17 @@
 
   const MAZSOLA = L('mazsola|raisin|raisins|sun-dried|dried grape|grape|sultana|golden raisin|currant|cinnamon|' +
     'sweet|wrinkly|handful|oatmeal|muesli|granola|cookie|bun|brioche|fig|date|rum-raisin|pudding|vanilla|walnut|almond|' +
-    'pinch|snack|scone|fruitcake|trail mix|bread pudding|cinnamon roll|cereal|breakfast|plump|chewy|sunshine|vineyard');
+    'pinch|snack|scone|fruitcake|trail mix|bread pudding|cinnamon roll|cereal|breakfast|plump|chewy|sunshine|vineyard|' +
+    'harvest|grapevine|panettone|strudel|carrot cake|couscous|pilaf|chutney|honey|lunchbox|pantry|jar|crumble|' +
+    'wrinkled|sun-kissed|golden|tiny|snack attack|rum and raisin|apple pie|baking tray|dessert');
+  const MAZSOLA_LINES = ['Raisins in the cookie? Bold move.', 'Grapes go in, raisins come out.', 'Sun-dried and proud.',
+    'Just one more handful.', 'Cinnamon roll, extra raisins.', 'Wrinkly, but in a cute way.'];
 
   const KALOZ = L('arrr|yo-ho-ho|ahoy|treasure|captain|parrot|peg leg|eyepatch|anchor|deck|rum|ship|sail|island|map|' +
     'doubloon|matey|pirate|cannon|cutlass|treasure chest|wave|sea|kraken|plank|Jolly Roger|landlubber|rowboat|wind|' +
     'compass|mast|cabin|gunpowder|gold coin|message in a bottle|buccaneer|galleon|crow\'s nest|scallywag|booty|' +
-    'spyglass|first mate|bilge|starboard|port side');
+    'spyglass|first mate|bilge|starboard|port side|hook|lantern|barrel|rope|sea shanty|storm|tide|reef|' +
+    'lagoon|hidden cove|bottle of rum|seagull|X marks the spot|sea legs|loot|gangplank|figurehead|brig');
   const KALOZ_LINES = ['Arrr!', 'Yo-ho-ho!', 'Land ho!', 'All hands on deck!', 'Man overboard!', 'Shiver me timbers!'];
 
   const STREETFOOD = L('taco|burrito|kebab|falafel|shawarma|gyro|hot dog|burger|smash burger|fries|loaded fries|' +
@@ -449,6 +459,8 @@
     'pretzel|donut|bubble tea|lemonade|kimchi|gyoza|takoyaki|spring roll|samosa|fish and chips|poutine|halloumi|wrap|' +
     'flatbread|grilled cheese|brisket|pulled pork|slider|street corn|extra cheese|cash only|paper tray|late night|' +
     'long queue|spicy|crispy|messy|sticky fingers');
+  const STREETFOOD_LINES = ['Extra cheese, please!', 'Cash only.', 'Can I get a napkin?', 'Make it spicy.',
+    'One more taco.', 'The queue is worth it.', 'Is there sauce on my nose?'];
 
   const MEETING = L('synergy|KPI|OKR|deliverable|roadmap|stakeholder|alignment|holistic|agile|sprint|standup|' +
     'deadline|ASAP|win-win|proactive|ecosystem|paradigm shift|low-hanging fruit|bandwidth|circle back|deep dive|' +
@@ -465,37 +477,39 @@
     'distracted boyfriend|grumpy cat|success kid|surprised Pikachu|woman yelling at cat|trollface|forever alone|' +
     'coffin dance|Leeroy Jenkins|sad Keanu|Shrek|nyan|hold my beer|ok boomer|lol|lmao|rofl|IRL|TL;DR|FOMO|YOLO|' +
     'meme|wow|such|much|very|many');
-  const MEME_LINES = ['This is fine.', 'One does not simply lorem ipsum.', "It's over 9000!",
+  const MEME_LINES = ['This is fine.', "It's over 9000!",
     'All your base are belong to us.', 'I can has cheezburger?', 'Shut up and take my money!',
     "Ain't nobody got time for that.", 'Why not both?', 'Task failed successfully.', 'Hold my beer.',
-    'Change my mind.', 'Instructions unclear.', 'Press F to pay respects.', 'Keep calm and ipsum on.',
-    'Y U NO lorem?', 'Not sure if ipsum or just lorem.', 'Is this a lorem?', 'Stonks.', 'Big if true.',
+    'Change my mind.', 'Instructions unclear.', 'Press F to pay respects.', 'Keep calm and meme on.',
+    'Y U NO meme?', 'Not sure if meme or just vibes.', 'Stonks.', 'Big if true.',
     'Nailed it.', 'Much wow.', 'It be like that sometimes.', 'Never gonna give you up.', "I'm in danger.",
     'Deal with it.', 'Challenge accepted.', 'Leeroy Jenkins!', 'Is this a pigeon?', "It's a trap!", 'Hello there.',
-    "Wait, it's all lorem? Always has been.", 'Ight, imma head out.', 'You shall not pass!', 'Visible confusion.',
+    "Wait, it's all memes? Always has been.", 'Ight, imma head out.', 'You shall not pass!', 'Visible confusion.',
     'Modern problems require modern solutions.', "I'm not crying, you're crying.", 'Do you even lift?',
     'Expectation vs. reality.', 'First world problems.', 'Me gusta.', 'Not stonks.', 'Winter is coming.',
     'One does not simply walk into Mordor.', "I'll be back.", 'Ermahgerd!', 'Surprised Pikachu.'];
-  const DOGE = L('ipsum|lorem|dolor|amet|text|words|meme|vibes|font|layout|pixel|content|scroll|copy');
+  const DOGE = L('meme|vibes|doge|stonks|bonk|snacks|naps|pixels|scroll|chaos|cheems|treats|zoomies|wow');
 
   const NUM_WORDS = L('zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|twenty|' +
     'fifty|hundred|thousand|million|billion|dozen|half|double|triple|plus|minus|times|equals|prime|odd|even|' +
     'pi|sum|count|digit|number|infinity');
   const NUM_FAMOUS = L('42|7|13|3.14|2.718|1.618|0|1|100|404|1337|007|365|24/7|360|1024|101|99|1000|1,000,000');
-  const NUM_LINES = ['1, 2, 3, 4, 5.', '2 + 2 = 4.', '42 is the answer.', 'Error 404: ipsum not found.',
+  const NUM_LINES = ['1, 2, 3, 4, 5.', '2 + 2 = 4.', '42 is the answer.', 'Error 404: page not found.',
     'One, two, three, go!', '3.14159265358979…', '1 + 1 = 10 in binary.', '7 × 6 = 42.', 'Counting sheep: 1, 2, 3…',
     '10, 9, 8, 7, 6, 5, 4, 3, 2, 1, liftoff!'];
 
   /* ---------- szógenerátorok ---------- */
-  const mixer = (list, fillP) => () => chance(fillP) ? pick(LATIN_FILL) : pick(list);
+  // A témás zagyvákban nincs latin töltelék: a téma szavai jönnek a paklijukból, közéjük néha egy kötőszó.
+  const GLUE = L('and|with|plus|or|then|but|of|so|extra|more|very|the|a|no');
+  const mixer = (list, glueP) => { const draw = deck(list); return () => chance(glueP) ? pick(GLUE) : draw(); };
 
-  // Meow: sok nyávogás, a cicák nevei, kevés latin töltelék.
+  // Meow: sok nyávogás, a cicák nevei és a cicás szavak, latin nélkül.
+  const meowDraw = deck(MEOW), catDraw = deck(CATS);
   function meowWord() {
     const r = Math.random();
-    if (r < 0.36) return pick(MEOW_SOUNDS);
-    if (r < 0.48) return pick(CATS);
-    if (r < 0.54) return pick(LATIN_FILL);
-    return pick(MEOW);
+    if (r < 0.34) return pick(MEOW_SOUNDS);
+    if (r < 0.46) return catDraw();
+    return meowDraw();
   }
   const meowSpecial = () => chance(0.5) ? pick(MEOW_LINES) : pick(CAT_LINES)(pick(CATS));
 
@@ -506,23 +520,25 @@
   }
   const memeSpecial = () => chance(0.25) ? dogeLine() : pick(MEME_LINES);
 
-  // Szám: véletlen számok, híres számok, számnevek és egy kis latin.
+  // Szám: véletlen számok, híres számok és számnevek.
+  const numFamous = deck(NUM_FAMOUS), numWords = deck(NUM_WORDS);
   function numWord() {
     const r = Math.random();
     if (r < 0.42) {
       const n = between(0, pick([9, 99, 999, 9999]));
       return chance(0.18) ? n + '.' + between(0, 99) : String(n);
     }
-    if (r < 0.62) return pick(NUM_FAMOUS);
-    if (r < 0.88) return pick(NUM_WORDS);
-    return pick(LATIN_FILL);
+    if (r < 0.64) return numFamous();
+    return numWords();
   }
 
+  // Rika: a saját szavak paklijából, palindromok, tükörszavak, és csak egy csipet latin.
+  const meDraw = deck(ME), paliDraw = deck(PALI), mirrorDraw = deck(MIRRORED);
   function rikaWord() {
     const r = Math.random();
-    if (r < 0.56) { const w = pick(ME); return chance(0.16) ? latinize(w) : w; }
-    if (r < 0.70) return pick(PALI);
-    if (r < 0.79) return pick(MIRRORED);
+    if (r < 0.62) { const w = meDraw(); return chance(0.12) ? latinize(w) : w; }
+    if (r < 0.78) return paliDraw();
+    if (r < 0.92) return mirrorDraw();
     return pick(LATIN_FILL);
   }
   function rikaSpecial() {
@@ -571,11 +587,11 @@
       emoji: L('📜|🏛️|✒️') },
     { id: 'superhero', name: 'Szuperhős zagyva', icon: '🦸',
       desc: 'Vibránium és kriptonit, Wakanda és Gotham: Marvel és DC egy tálban.',
-      opener: 'Vibranium dolor sit amet, kryptonite adipiscing elit.', word: mixer(HEROES, 0.18),
+      opener: 'Vibranium shield, kryptonite cape, Wakanda forever.', word: mixer(HEROES, 0.10),
       special: () => pick(HERO_LINES), specialP: 0.06, emoji: L('🦸|🛡️|⚡|🕷️|💎|🔨|🌌|🦇|🌃|💚|🃏|🌊') },
     { id: 'meow', name: 'Cicás zagyva', icon: '🐱',
       desc: 'Sura, Natasa, Kira, Luna, Momo és Cindy: dorombolás, napfolt és egy jó hosszú szundi a kanapén.',
-      opener: 'Meow meow purr sit amet, mrrp meow adipiscing elit.', word: meowWord, len: [4, 11],
+      opener: 'Meow meow purr, mrrp meow, sunbeam nap.', word: meowWord, len: [4, 11],
       special: meowSpecial, specialP: 0.12, emoji: L('🐱|🐾|😺|🐈|🧶|🐟|😸') },
     { id: 'palindrom', name: 'Palindrom zagyva', icon: '🪞',
       desc: 'Minden mondat oda-vissza ugyanaz, betűre pontosan: „Noon rikakir noon.”',
@@ -583,36 +599,36 @@
       emoji: L('🪞|🔁|↔️') },
     { id: 'unikorn', name: 'Unikornis zagyva', icon: '🌈',
       desc: 'Csillám, csillagpor és a szivárvány összes színe, névvel.',
-      opener: 'Unikornis glitter sit amet, red orange yellow green blue indigo violet.', word: mixer(UNICORN, 0.12),
+      opener: 'Unikornis glitter and stardust, red orange yellow green blue indigo violet.', word: mixer(UNICORN, 0.12),
       special: () => pick(UNICORN_LINES), specialP: 0.06,
       emoji: L('🦄|🌈|✨|🌙|⭐|☀️|💫|🌟|💙|🪐|🎨|🖍️') },
     { id: 'mazsola', name: 'Mazsola zagyva', icon: '🍇',
       desc: 'Napon aszalt raisin-szöveg mazsolarajongóknak.',
-      opener: 'Mazsola raisin sit amet, sun-dried cinnamon elit.', word: mixer(MAZSOLA, 0.15),
-      emoji: L('🍇|🥐|🍪|🥣|☀️') },
+      opener: 'Mazsola raisin, sun-dried cinnamon sweetness.', word: mixer(MAZSOLA, 0.10),
+      special: () => pick(MAZSOLA_LINES), specialP: 0.07, emoji: L('🍇|🥐|🍪|🥣|☀️') },
     { id: 'akir', name: 'Akir Muspi', icon: '🔁',
       desc: 'A Rika ipsum visszafelé. A palindromok észre sem veszik.',
       opener: cap(revWords(RIKA_OPENER.toLowerCase())), word: akirWord,
       emoji: L('🔁|🪞|🦄|🍇') },
     { id: 'kaloz', name: 'Kalóz zagyva', icon: '🏴‍☠️',
       desc: 'Arrr! Kincs, rum és egy nagyon hangos papagáj.',
-      opener: 'Arrr matey dolor sit amet, doubloon adipiscing elit.', word: mixer(KALOZ, 0.12),
+      opener: 'Arrr matey, doubloons ahoy, treasure map on deck.', word: mixer(KALOZ, 0.12),
       special: () => pick(KALOZ_LINES), specialP: 0.08, emoji: L('🏴‍☠️|🦜|⚓|🗺️|💰|🌊|⛵') },
     { id: 'streetfood', name: 'Street food zagyva', icon: '🌮',
       desc: 'Taco, kebab, bao és egy food truck előtti sor éjfélkor.',
-      opener: 'Street food taco sit amet, kebab adipiscing elit.', word: mixer(STREETFOOD, 0.12),
-      emoji: L('🌮|🌯|🍔|🍟|🥙|🍜|🌭|🧋') },
+      opener: 'Street food taco, extra cheese, kebab at midnight.', word: mixer(STREETFOOD, 0.10),
+      special: () => pick(STREETFOOD_LINES), specialP: 0.07, emoji: L('🌮|🌯|🍔|🍟|🥙|🍜|🌭|🧋') },
     { id: 'meeting', name: 'Meeting zagyva', icon: '💼',
       desc: 'Szinergia, KPI és egy meeting, ami lehetett volna egy e-mail.',
-      opener: 'Synergy KPI sit amet, holistic roadmap elit.', word: mixer(MEETING, 0.10),
+      opener: 'Synergy KPI alignment, holistic roadmap, circle back.', word: mixer(MEETING, 0.10),
       special: () => pick(MEETING_LINES), specialP: 0.08, emoji: L('💼|📊|📈|☕|📅|🚀|✅') },
     { id: 'meme', name: 'Mém zagyva', icon: '😂',
       desc: 'This is fine, stonks és much wow: az internet mémszövegei egy tálban.',
-      opener: 'Such wow, much dolor, very amet.', word: mixer(MEME, 0.10),
+      opener: 'Such wow, much meme, very stonks.', word: mixer(MEME, 0.10),
       special: memeSpecial, specialP: 0.30, emoji: L('😂|🤣|💀|🔥|🐶|📈|🤡|😎|🫠|👀|💯') },
     { id: 'szam', name: 'Szám zagyva', icon: '🔢',
       desc: 'Számok mindenhol: 42, 3.14, 404 és egy kis visszaszámlálás.',
-      opener: '42 dolor sit amet, 3.14 adipiscing 1337.', word: numWord,
+      opener: '42, 3.14 and 1337, counting to infinity.', word: numWord,
       special: () => pick(NUM_LINES), specialP: 0.08, emoji: L('🔢|➕|➖|✖️|➗|🟰|💯|🧮') },
   ];
 
@@ -721,7 +737,7 @@
   let current = GENERATORS[0];
   let output = '';
 
-  const tabsEl = $('#tabs'), pickEl = $('#pick'), countEl = $('#count'), outEl = $('#out');
+  const tabsEl = $('#tabs'), countEl = $('#count'), outEl = $('#out');
   const openerEl = $('#opener'), emojiEl = $('#emoji'), htmlEl = $('#html');
   const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -732,15 +748,11 @@
     b.type = 'button';
     b.className = 'tab';
     b.dataset.id = g.id;
-    b.innerHTML = `<span class="ti" aria-hidden="true">${g.icon}</span>${g.name}`;
+    b.innerHTML = `<span class="ti" aria-hidden="true">${g.icon}</span><span class="tn">${g.name}</span>`;
+    b.title = g.name;
     b.addEventListener('click', () => select(g.id, true));
     tabsEl.append(b);
-    const o = document.createElement('option');
-    o.value = g.id;
-    o.textContent = `${g.icon}  ${g.name}`;
-    pickEl.append(o);
   });
-  pickEl.addEventListener('change', () => select(pickEl.value, true));
 
   // világos/sötét váltó
   const themeEl = $('#theme');
@@ -817,7 +829,7 @@
     if (ALIASES[id]) { id = ALIASES[id]; updateUrl = true; }
     current = GENERATORS.find(g => g.id === id) || GENERATORS[0];
     tabsEl.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === current.id)));
-    pickEl.value = current.id;
+    $('#cur').textContent = `${current.icon} ${current.name}`;
     $('#desc').textContent = current.desc;
     const firstTwo = current.opener.split(/\s+/).slice(0, 2).join(' ').replace(/[.,!?]+$/, '');
     $('#openerLabel').textContent = `Kezdés: „${firstTwo}…”`;
