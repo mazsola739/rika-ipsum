@@ -103,11 +103,11 @@
   /* a világos/sötét váltó a fejléc jobb felső sarkában */
   .theme {
     position: absolute; top: 0; right: 0; width: 38px; height: 38px; display: grid; place-items: center;
-    border: 1px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--text);
+    border: 1px solid var(--border); border-radius: 5px; background: var(--surface); color: var(--text);
     font-size: 17px; line-height: 1; cursor: pointer;
   }
   .theme:hover { border-color: var(--accent); }
-  /* telefonon a kiválasztott generátor neve a kerek ikongombok alatt (lásd lent) */
+  /* telefonon a kiválasztott generátor neve a ikongombok alatt (lásd lent) */
   .cur { display: none; }
   .brand {
     margin: 0;
@@ -125,7 +125,7 @@
   .tab {
     display: inline-flex; align-items: center; gap: 7px;
     height: 38px; padding: 0 14px;
-    border-radius: 999px; border: 1px solid var(--border);
+    border-radius: 5px; border: 1px solid var(--border);
     background: var(--surface); color: var(--text);
     font: inherit; font-size: 15px; font-weight: 500;
     cursor: pointer;
@@ -146,21 +146,21 @@
   .desc { text-align: center; color: var(--muted); margin: 16px 0 20px; min-height: 1.5em; }
 
   /* Cards */
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 5px; box-shadow: var(--shadow); }
   .toolbar { padding: 14px 16px; }
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
 
   .count {
     width: 96px; height: 40px; padding: 0 10px;
-    border: 1px solid var(--border); border-radius: 10px;
+    border: 1px solid var(--border); border-radius: 4px;
     background: var(--surface-2); color: var(--text);
     font: inherit; font-size: 16px; font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
-  .seg { display: inline-flex; gap: 2px; padding: 3px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; }
+  .seg { display: inline-flex; gap: 2px; padding: 3px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 5px; }
   .seg button {
     appearance: none; border: 0; background: transparent; color: var(--muted);
-    height: 32px; padding: 0 12px; border-radius: 7px;
+    height: 32px; padding: 0 12px; border-radius: 4px;
     font: inherit; font-size: 15px; cursor: pointer;
   }
   .seg button:hover { color: var(--text); }
@@ -168,7 +168,7 @@
 
   .actions { margin-left: auto; display: flex; gap: 8px; }
   .btn {
-    height: 40px; padding: 0 16px; border-radius: 10px;
+    height: 40px; padding: 0 16px; border-radius: 5px;
     border: 1px solid var(--border); background: var(--surface); color: var(--text);
     font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap;
   }
@@ -214,7 +214,7 @@
   /* Contact me ablak */
   .contact {
     width: calc(100% - 32px); max-width: 480px; max-height: calc(100dvh - 32px); padding: 22px 24px 20px;
-    border: 1px solid var(--border); border-radius: 18px;
+    border: 1px solid var(--border); border-radius: 5px;
     background: var(--surface); color: var(--text); box-shadow: var(--shadow);
   }
   .contact::backdrop { background: rgba(19, 16, 29, .55); }
@@ -223,7 +223,7 @@
   .contact label { display: block; margin-bottom: 12px; font-size: 14px; font-weight: 600; }
   .contact input, .contact textarea {
     display: block; width: 100%; margin-top: 4px; padding: 8px 10px;
-    border: 1px solid var(--border); border-radius: 10px;
+    border: 1px solid var(--border); border-radius: 4px;
     background: var(--surface-2); color: var(--text); font: inherit; font-weight: 400;
   }
   /* Az ablak sosem görget: alacsony képernyőn az üzenet doboz lesz kisebb (minden más kb. 400px). */
@@ -235,7 +235,7 @@
   .contact .small { margin: 10px 0 0; color: var(--muted); font-size: 0.65rem; line-height: 1.4; }
   .close {
     position: absolute; top: 14px; right: 14px; width: 32px; height: 32px;
-    border: 1px solid var(--border); border-radius: 50%;
+    border: 1px solid var(--border); border-radius: 5px;
     background: var(--surface-2); color: var(--text); font-size: 20px; line-height: 1; cursor: pointer;
   }
   .close:hover { border-color: var(--accent); }
@@ -243,10 +243,10 @@
 
   @media (max-width: 640px) {
     .wrap { padding-top: 32px; }
-    /* Telefonon a 13 generátor kerek ikongomb, két sorban, mind egyszerre látszik;
+    /* Telefonon a 13 generátor kis ikongomb, két sorban, mind egyszerre látszik;
        a kiválasztott szivárványkeretet kap, a neve alatta áll. */
     .tabs { gap: 7px; }
-    .tab { width: 42px; height: 42px; padding: 0; justify-content: center; border-radius: 50%; }
+    .tab { width: 42px; height: 42px; padding: 0; justify-content: center; border-radius: 5px; }
     .tab[aria-pressed="true"] { padding: 0; }
     .tab .ti { font-size: 20px; }
     .tab .tn { display: none; }
