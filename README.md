@@ -1,6 +1,6 @@
 # Rika Ipsum
 
-rika akir · kék sas kék · görög
+never odd or even · step on no pets · görög
 
 A nonsense text generator with 13 flavours of ipsum: Rika, Lorem, Superhero, Meow,
 Palindrom, Unikorn, Mazsola, Akir Muspi (Rika Ipsum backwards), Kalóz (pirate),
