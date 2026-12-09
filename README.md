@@ -28,6 +28,10 @@ HTML, CSS and JavaScript – no libraries, no build step.
 
 Open `index.html` in a browser. The `main` branch is published with GitHub Pages.
 
+## Support
+
+If an ipsum ever saved your mockup, you can [sponsor me](https://mazsola739.github.io/mazsola739/support/) 🦄 (GitHub Sponsors).
+
 ## License
 
 [MIT](LICENSE)
